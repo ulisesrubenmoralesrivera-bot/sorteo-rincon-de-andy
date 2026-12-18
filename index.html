@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorteo Digital — El Rincón de Andy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: '#F5B700',
+            crimson: '#D9232E',
+            obsidian: '#0A0A0D',
+            card: '#14141B',
+          },
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #281216 0%, #0A0A0D 55%, #050507 100%);
+      color: #F9FAFB;
+      min-height: 100vh;
+    }
+
+    .gold-text {
+      background: linear-gradient(180deg, #FFF3B0 0%, #F5B700 52%, #B57B00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sig-pad {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 18px rgba(245, 183, 0, 0.22); }
+      50% { box-shadow: 0 0 34px rgba(217, 35, 46, 0.45); }
+    }
+
+    .raffle-box {
+      animation: pulseGold 2.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold/30 selection:text-gold">
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+    <!-- Encabezado principal -->
+    <header class="relative overflow-hidden rounded-3xl border border-gold/40 bg-card/95 p-6 sm:p-8 shadow-2xl">
+      <div class="absolute -top-24 -right-20 h-64 w-64 rounded-full bg-crimson/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-gold/15 blur-3xl pointer-events-none"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-gold">
+            <span>Viernes y Sábado</span>
+            <span>•</span>
+            <span>Sorteo Sábado 9:00 PM</span>
+            <span>•</span>
+            <span>Solo en Local</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-black tracking-wide gold-text">
+            El Rincón de Andy
+          </h1>
+          <p class="text-sm sm:text-base text-gray-300 max-w-2xl">
+            Boleto Doble <span class="text-gold font-semibold">Avengers: Doomsday</span> en
+            <span class="text-white font-semibold">Cinépolis Parque Tepeyac</span>.
+            No aplica a domicilio · Domingo sujeto a disponibilidad.
+          </p>
+        </div>
+
+        <!-- Panel de folios y métricas -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-obsidian/90 p-4 lg:min-w-[360px]">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-gray-400">Registrados</p>
+            <p id="metricRegistered" class="text-2xl font-extrabold text-gold">0</p>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-gray-400">Disponibles</p>
+            <p id="metricAvailable" class="text-2xl font-extrabold text-emerald-400">21</p>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-gray-400">Siguiente</p>
+            <p id="metricNext" class="text-2xl font-extrabold text-white">#50</p>
+          </div>
+
+          <div>
+            <label for="folioStartInput" class="block text-[11px] uppercase tracking-wider text-gray-400">Inicio</label>
+            <input id="folioStartInput" type="number" min="1" max="9999" value="50"
+              class="mt-1 w-full rounded-xl border border-gold/35 bg-card px-2.5 py-1.5 text-sm font-bold text-gold focus:border-gold focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="folioEndInput" class="block text-[11px] uppercase tracking-wider text-gray-400">Fin</label>
+            <input id="folioEndInput" type="number" min="1" max="9999" value="70"
+              class="mt-1 w-full rounded-xl border border-gold/35 bg-card px-2.5 py-1.5 text-sm font-bold text-gold focus:border-gold focus:outline-none" />
+          </div>
+
+          <div class="flex items-end">
+            <button id="lockRangeBtn" type="button"
+              class="w-full rounded-xl border border-white/15 bg-card px-2.5 py-2 text-xs font-extrabold text-gray-200 hover:border-gold transition">
+              🔓 Libre
+            </button>
+          </div>
+
+          <div class="col-span-2 sm:col-span-3 flex gap-2 pt-1">
+            <button id="add10Btn" type="button"
+              class="flex-1 rounded-xl border border-gold/45 bg-gold/15 px-3 py-2 text-xs font-extrabold text-gold hover:bg-gold/25 transition">
+              +10 Folios
+            </button>
+            <button id="add20Btn" type="button"
+              class="flex-1 rounded-xl border border-gold/45 bg-gold/15 px-3 py-2 text-xs font-extrabold text-gold hover:bg-gold/25 transition">
+              +20 Folios
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de aviso / toast -->
+    <div id="statusBanner" class="hidden rounded-2xl border border-gold/50 bg-card px-4 py-3 text-sm text-gold shadow-lg flex items-center justify-between gap-4">
+      <span id="statusBannerText">Listo</span>
+      <button id="closeBannerBtn" type="button" class="text-xs font-bold text-gray-300 hover:text-white">Cerrar</button>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Formulario de registro en caja -->
+      <section class="lg:col-span-5 rounded-3xl border border-white/10 bg-card/95 p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">Registro en Caja</h2>
+            <p class="text-xs text-gray-400">Captura nombre, WhatsApp y firma del cliente</p>
+          </div>
+          <span id="activeFolioBadge" class="rounded-xl border border-crimson/60 bg-crimson/20 px-3 py-1 text-sm font-extrabold text-gold">
+            Folio #50
+          </span>
+        </div>
+
+        <form id="ticketForm" class="space-y-4" novalidate>
+          <div>
+            <label for="customerName" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">
+              Nombre completo *
+            </label>
+            <input id="customerName" type="text" required placeholder="Ej. Valeria Mendoza"
+              class="w-full rounded-xl border border-white/15 bg-obsidian px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-gold focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="customerPhone" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">
+              Teléfono / WhatsApp *
+            </label>
+            <div class="flex gap-2">
+              <input id="countryPrefix" type="text" value="52" maxlength="4" aria-label="Prefijo telefónico"
+                class="w-20 rounded-xl border border-gold/35 bg-obsidian px-3 py-3 text-center text-sm font-bold text-gold focus:border-gold focus:outline-none" />
+              <input id="customerPhone" type="tel" required placeholder="Ej. 5512345678"
+                class="flex-1 rounded-xl border border-white/15 bg-obsidian px-4 py-3 text-sm text-white placeholder-gray-500 focus:border-gold focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="eligibleProduct" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1">
+              Producto elegible (en local) *
+            </label>
+            <select id="eligibleProduct"
+              class="w-full rounded-xl border border-white/15 bg-obsidian px-4 py-3 text-sm text-white focus:border-gold focus:outline-none">
+              <option value="$80 Chilaquiles Combo (huevo o pollo + café)">$80 Chilaquiles Combo (huevo o pollo + café)</option>
+              <option value="Mínimo 2 tacos campechanos / con quesillo">Mínimo 2 tacos campechanos / con quesillo</option>
+            </select>
+          </div>
+
+          <!-- Firma digital -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="signatureCanvas" class="text-xs font-semibold uppercase tracking-wider text-gray-300">
+                Firma digital * <span id="sigStateBadge" class="ml-1 text-[11px] text-gray-400">(Pendiente)</span>
+              </label>
+              <button id="clearSigBtn" type="button" class="text-xs font-bold text-gold hover:underline">
+                Limpiar firma
+              </button>
+            </div>
+            <div class="rounded-2xl border border-gold/40 bg-obsidian overflow-hidden">
+              <canvas id="signatureCanvas" width="600" height="200" class="sig-pad block w-full h-40 cursor-crosshair"></canvas>
+            </div>
+            <p class="text-[11px] text-gray-400">Firma con dedo, lápiz o mouse para validar transparencia.</p>
+          </div>
+
+          <label class="flex items-start gap-3 rounded-2xl border border-crimson/40 bg-crimson/10 p-3 text-xs text-gray-200 cursor-pointer">
+            <input id="localRuleCheck" type="checkbox" required class="mt-0.5 h-4 w-4 accent-gold rounded" />
+            <span>
+              Confirmo compra <strong>en local únicamente</strong> (sin domicilio) y sorteo el <strong>sábado 9:00 PM</strong> por WhatsApp (domingo sujeto a disponibilidad).
+            </span>
+          </label>
+
+          <button id="submitTicketBtn" type="submit"
+            class="w-full rounded-2xl bg-gradient-to-r from-gold via-amber-400 to-gold px-5 py-4 text-sm font-extrabold uppercase tracking-wider text-obsidian shadow-lg hover:brightness-110 active:scale-[0.99] transition">
+            Generar Código y Preparar WhatsApp
+          </button>
+        </form>
+      </section>
+
+      <!-- Comprobante + Tómbola + Base de datos -->
+      <section class="lg:col-span-7 space-y-6">
+        <!-- Comprobante inmediato con firma incrustada (PNG data URL) -->
+        <div id="receiptPanel" class="hidden rounded-3xl border-2 border-gold/70 bg-card/95 p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-gold font-bold">Comprobante Generado</p>
+              <h2 class="font-display text-2xl font-black text-white">
+                Folio <span id="receiptFolio" class="text-gold">#50</span> · Código <span id="receiptCode" class="text-emerald-400">ANDY-0000</span>
+              </h2>
+            </div>
+            <span class="rounded-full bg-emerald-500/20 border border-emerald-400/50 px-3 py-1 text-xs font-bold text-emerald-300">
+              Guardado en Local
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-7 space-y-1.5 text-sm">
+              <p><span class="text-gray-400">Cliente:</span> <strong id="receiptName" class="text-white">—</strong></p>
+              <p><span class="text-gray-400">WhatsApp:</span> <strong id="receiptPhone" class="text-gold">—</strong></p>
+              <p><span class="text-gray-400">Producto:</span> <span id="receiptProduct" class="text-gray-200">—</span></p>
+              <p class="text-[11px] text-amber-300/90 pt-1">
+                Solo en local · Sorteo sábado 9:00 PM · Domingo sujeto a disponibilidad
+              </p>
+            </div>
+            <div class="md:col-span-5">
+              <img id="receiptPngPreview" alt="Boleto con firma incrustada"
+                class="w-full rounded-2xl border border-gold/40 bg-obsidian object-contain" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <a id="whatsappSendLink" href="#" target="_blank" rel="noopener noreferrer"
+              class="rounded-2xl bg-emerald-500 hover:bg-emerald-400 px-5 py-3.5 text-center text-sm font-extrabold uppercase tracking-wider text-obsidian shadow-lg transition">
+              💬 Enviar Boleto por WhatsApp
+            </a>
+            <button id="copyReceiptBtn" type="button"
+              class="rounded-2xl border border-gold/50 bg-gold/15 hover:bg-gold/25 px-5 py-3.5 text-sm font-extrabold uppercase tracking-wider text-gold transition">
+              📋 Copiar Comprobante
+            </button>
+          </div>
+        </div>
+
+        <!-- Tómbola en vivo -->
+        <div class="raffle-box rounded-3xl border border-gold/50 bg-card/95 p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/10 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-gold">🎰 Sorteo en Vivo · Sábado 9:00 PM</h2>
+              <p class="text-xs text-gray-400">Graba la pantalla o envía el anuncio por WhatsApp</p>
+            </div>
+            <button id="spinRaffleBtn" type="button"
+              class="rounded-2xl bg-crimson hover:bg-red-600 px-5 py-2.5 text-sm font-extrabold uppercase tracking-wider text-white shadow-lg transition disabled:opacity-40">
+              Girar Tómbola
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-gold/30 bg-obsidian p-6 text-center space-y-2">
+            <p class="text-xs uppercase tracking-[0.25em] text-gold/80">Folio Seleccionado</p>
+            <div id="raffleDisplay" class="font-display text-5xl sm:text-6xl font-black text-white">#--</div>
+            <p id="raffleSubtext" class="text-sm text-gray-400">Registra al menos 1 boleto para sortear.</p>
+          </div>
+
+          <div id="winnerBox" class="hidden rounded-2xl border-2 border-gold bg-obsidian p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span class="font-extrabold text-gold">🏆 Ganador: <span id="winnerName" class="text-white">—</span></span>
+              <span id="winnerMeta" class="text-xs text-gray-300">—</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a id="winnerWaLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-extrabold text-obsidian transition">
+                Enviar Ganador por WhatsApp
+              </a>
+              <button id="copyWinnerBtn" type="button"
+                class="rounded-xl bg-gold hover:brightness-110 px-4 py-2 text-xs font-extrabold text-obsidian transition">
+                Copiar Anuncio
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de registros y exportación CSV -->
+        <div class="rounded-3xl border border-white/10 bg-card/95 p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/10 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Clientes Registrados</h2>
+              <p class="text-xs text-gray-400">Exporta CSV para guardar contactos y publicar estados</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportCsvBtn" type="button"
+                class="rounded-xl border border-gold/50 bg-gold/15 px-3.5 py-2 text-xs font-bold text-gold hover:bg-gold/25 transition">
+                Exportar CSV
+              </button>
+              <button id="resetSafeBtn" type="button"
+                class="rounded-xl border border-crimson/50 bg-crimson/15 px-3.5 py-2 text-xs font-bold text-red-200 hover:bg-crimson/25 transition">
+                Reinicio Seguro
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-white/10 text-gray-400 uppercase text-[11px]">
+                  <th class="py-2.5 px-2">Folio</th>
+                  <th class="py-2.5 px-2">Código</th>
+                  <th class="py-2.5 px-2">Nombre</th>
+                  <th class="py-2.5 px-2">WhatsApp</th>
+                  <th class="py-2.5 px-2 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody" class="divide-y divide-white/5">
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-gray-500">Sin registros todavía.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Canvas oculto de alta resolución para componer el PNG incrustado -->
+  <canvas id="composeCanvas" width="900" height="500" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      const STORAGE_KEYS = {
+        records: 'andy_v2_records',
+        start: 'andy_v2_folio_start',
+        end: 'andy_v2_folio_end',
+        locked: 'andy_v2_folio_locked',
+      };
+
+      const state = {
+        records: [],
+        folioStart: 50,
+        folioEnd: 70,
+        locked: false,
+        activeRecord: null,
+        winner: null,
+        spinning: false,
+        resetArmed: false,
+        resetTimer: null,
+      };
+
+      // Referencias DOM
+      const el = {
+        metricRegistered: document.getElementById('metricRegistered'),
+        metricAvailable: document.getElementById('metricAvailable'),
+        metricNext: document.getElementById('metricNext'),
+        folioStartInput: document.getElementById('folioStartInput'),
+        folioEndInput: document.getElementById('folioEndInput'),
+        lockRangeBtn: document.getElementById('lockRangeBtn'),
+        add10Btn: document.getElementById('add10Btn'),
+        add20Btn: document.getElementById('add20Btn'),
+        activeFolioBadge: document.getElementById('activeFolioBadge'),
+        statusBanner: document.getElementById('statusBanner'),
+        statusBannerText: document.getElementById('statusBannerText'),
+        closeBannerBtn: document.getElementById('closeBannerBtn'),
+        ticketForm: document.getElementById('ticketForm'),
+        customerName: document.getElementById('customerName'),
+        countryPrefix: document.getElementById('countryPrefix'),
+        customerPhone: document.getElementById('customerPhone'),
+        eligibleProduct: document.getElementById('eligibleProduct'),
+        localRuleCheck: document.getElementById('localRuleCheck'),
+        sigCanvas: document.getElementById('signatureCanvas'),
+        sigStateBadge: document.getElementById('sigStateBadge'),
+        clearSigBtn: document.getElementById('clearSigBtn'),
+        receiptPanel: document.getElementById('receiptPanel'),
+        receiptFolio: document.getElementById('receiptFolio'),
+        receiptCode: document.getElementById('receiptCode'),
+        receiptName: document.getElementById('receiptName'),
+        receiptPhone: document.getElementById('receiptPhone'),
+        receiptProduct: document.getElementById('receiptProduct'),
+        receiptPngPreview: document.getElementById('receiptPngPreview'),
+        whatsappSendLink: document.getElementById('whatsappSendLink'),
+        copyReceiptBtn: document.getElementById('copyReceiptBtn'),
+        composeCanvas: document.getElementById('composeCanvas'),
+        spinRaffleBtn: document.getElementById('spinRaffleBtn'),
+        raffleDisplay: document.getElementById('raffleDisplay'),
+        raffleSubtext: document.getElementById('raffleSubtext'),
+        winnerBox: document.getElementById('winnerBox'),
+        winnerName: document.getElementById('winnerName'),
+        winnerMeta: document.getElementById('winnerMeta'),
+        winnerWaLink: document.getElementById('winnerWaLink'),
+        copyWinnerBtn: document.getElementById('copyWinnerBtn'),
+        recordsBody: document.getElementById('recordsBody'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        resetSafeBtn: document.getElementById('resetSafeBtn'),
+      };
+
+      // Notificación no intrusiva
+      function notify(msg) {
+        el.statusBannerText.textContent = msg;
+        el.statusBanner.classList.remove('hidden');
+      }
+      el.closeBannerBtn.addEventListener('click', () => el.statusBanner.classList.add('hidden'));
+
+      // Persistencia segura con try/catch
+      function loadStorage() {
+        try {
+          const rawRec = localStorage.getItem(STORAGE_KEYS.records);
+          if (rawRec) state.records = JSON.parse(rawRec) || [];
+          const s = parseInt(localStorage.getItem(STORAGE_KEYS.start), 10);
+          const e = parseInt(localStorage.getItem(STORAGE_KEYS.end), 10);
+          if (!Number.isNaN(s) && s > 0) state.folioStart = s;
+          if (!Number.isNaN(e) && e >= state.folioStart) state.folioEnd = e;
+          state.locked = localStorage.getItem(STORAGE_KEYS.locked) === '1';
+        } catch (_) {
+          // Si el navegador bloquea localStorage, continúa en memoria
+        }
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(state.records));
+          localStorage.setItem(STORAGE_KEYS.start, String(state.folioStart));
+          localStorage.setItem(STORAGE_KEYS.end, String(state.folioEnd));
+          localStorage.setItem(STORAGE_KEYS.locked, state.locked ? '1' : '0');
+        } catch (_) {}
+      }
+
+      // Firma digital con Pointer Events + Touch fallback y validación de trazo real
+      const SIG_W = 600;
+      const SIG_H = 200;
+      const sigCtx = el.sigCanvas.getContext('2d');
+      let hasStroke = false;
+      let drawing = false;
+      let activePointerId = null;
+      let lastPt = { x: 0, y: 0 };
+      let lastTouchMs = 0;
+
+      function resetSigCanvas() {
+        el.sigCanvas.width = SIG_W;
+        el.sigCanvas.height = SIG_H;
+        sigCtx.setTransform(1, 0, 0, 1, 0, 0);
+        sigCtx.lineWidth = 4.5;
+        sigCtx.lineCap = 'round';
+        sigCtx.lineJoin = 'round';
+        sigCtx.strokeStyle = '#F5B700';
+        sigCtx.fillStyle = '#F5B700';
+        hasStroke = false;
+        el.sigStateBadge.textContent = '(Pendiente)';
+        el.sigStateBadge.className = 'ml-1 text-[11px] text-gray-400';
+      }
+
+      function toCanvasCoords(clientX, clientY) {
+        const rect = el.sigCanvas.getBoundingClientRect();
+        const w = rect.width || SIG_W;
+        const h = rect.height || SIG_H;
+        return {
+          x: ((clientX - rect.left) / w) * SIG_W,
+          y: ((clientY - rect.top) / h) * SIG_H,
+        };
+      }
+
+      function markSigned() {
+        hasStroke = true;
+        el.sigStateBadge.textContent = '(Firmado ✓)';
+        el.sigStateBadge.className = 'ml-1 text-[11px] text-emerald-400 font-semibold';
+      }
+
+      function startStroke(pt) {
+        drawing = true;
+        lastPt = pt;
+        sigCtx.beginPath();
+        sigCtx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+        sigCtx.fill();
+        markSigned();
+      }
+
+      function moveStroke(pt) {
+        if (!drawing) return;
+        sigCtx.beginPath();
+        sigCtx.moveTo(lastPt.x, lastPt.y);
+        sigCtx.lineTo(pt.x, pt.y);
+        sigCtx.stroke();
+        lastPt = pt;
+        markSigned();
+      }
+
+      function endStroke() {
+        drawing = false;
+        activePointerId = null;
+      }
+
+      if (window.PointerEvent) {
+        el.sigCanvas.addEventListener('pointerdown', (ev) => {
+          if (ev.pointerType === 'mouse' && Date.now() - lastTouchMs < 400) return;
+          if (activePointerId !== null && activePointerId !== ev.pointerId) return;
+          ev.preventDefault();
+          activePointerId = ev.pointerId;
+          try { el.sigCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
+          startStroke(toCanvasCoords(ev.clientX, ev.clientY));
+        }, { passive: false });
+
+        el.sigCanvas.addEventListener('pointermove', (ev) => {
+          if (!drawing || activePointerId !== ev.pointerId) return;
+          ev.preventDefault();
+          moveStroke(toCanvasCoords(ev.clientX, ev.clientY));
+        }, { passive: false });
+
+        el.sigCanvas.addEventListener('pointerup', (ev) => {
+          if (activePointerId === ev.pointerId) endStroke();
+        });
+        el.sigCanvas.addEventListener('pointercancel', endStroke);
+      }
+
+      // Fallback táctil explícito para WebViews estrictos
+      el.sigCanvas.addEventListener('touchstart', (ev) => {
+        if (!ev.touches || !ev.touches.length) return;
+        ev.preventDefault();
+        lastTouchMs = Date.now();
+        const t = ev.touches[0];
+        startStroke(toCanvasCoords(t.clientX, t.clientY));
+      }, { passive: false });
+
+      el.sigCanvas.addEventListener('touchmove', (ev) => {
+        if (!ev.touches || !ev.touches.length) return;
+        ev.preventDefault();
+        lastTouchMs = Date.now();
+        const t = ev.touches[0];
+        moveStroke(toCanvasCoords(t.clientX, t.clientY));
+      }, { passive: false });
+
+      el.sigCanvas.addEventListener('touchend', (ev) => {
+        ev.preventDefault();
+        lastTouchMs = Date.now();
+        endStroke();
+      }, { passive: false });
+
+      el.clearSigBtn.addEventListener('click', resetSigCanvas);
+
+      function hasRealSignature() {
+        if (!hasStroke) return false;
+        const pixels = sigCtx.getImageData(0, 0, SIG_W, SIG_H).data;
+        let count = 0;
+        for (let i = 3; i < pixels.length; i += 20) {
+          if (pixels[i] > 25 && ++count >= 8) return true;
+        }
+        return false;
+      }
+
+      // Folios secuenciales
+      function getNextFolio() {
+        const used = new Set(state.records.map((r) => r.folio));
+        for (let f = state.folioStart; f <= state.folioEnd; f++) {
+          if (!used.has(f)) return f;
+        }
+        return state.folioEnd + 1;
+      }
+
+      function getAvailableCount() {
+        const total = Math.max(0, state.folioEnd - state.folioStart + 1);
+        const usedInRange = state.records.filter((r) => r.folio >= state.folioStart && r.folio <= state.folioEnd).length;
+        return Math.max(0, total - usedInRange);
+      }
+
+      function generateVerificationCode(folio, phoneDigits) {
+        const tail = phoneDigits.slice(-4).padStart(4, '0');
+        return `ANDY-${folio}-${tail}`;
+      }
+
+      function formatWhatsappMsg(rec) {
+        return [
+          '🎟️ *El Rincón de Andy — Boleto Digital*',
+          `Folio: *#${rec.folio}*`,
+          `Código de verificación: *${rec.code}*`,
+          `Cliente: ${rec.name}`,
+          `WhatsApp: +${rec.fullPhone}`,
+          `Producto: ${rec.product}`,
+          '🎬 Premio: Boleto Doble *Avengers: Doomsday* (Cinépolis Parque Tepeyac)',
+          '🕘 Sorteo en video por WhatsApp: *Sábado 9:00 PM*',
+          '📍 Compra en local únicamente · Domingo sujeto a disponibilidad.',
+        ].join('\n');
+      }
+
+      function buildReceiptPng(rec, onReady) {
+        const c = el.composeCanvas;
+        const ctx = c.getContext('2d');
+        const bg = ctx.createLinearGradient(0, 0, 900, 500);
+        bg.addColorStop(0, '#1C1114');
+        bg.addColorStop(1, '#0A0A0D');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 900, 500);
+
+        ctx.strokeStyle = '#F5B700';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(24, 24, 852, 452);
+
+        ctx.fillStyle = '#F5B700';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText('COMPROBANTE DIGITAL · SOLO EN LOCAL', 65, 82);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 40px Cinzel, serif';
+        ctx.fillText('El Rincón de Andy', 65, 134);
+
+        ctx.fillStyle = '#F5B700';
+        ctx.font = 'bold 54px Cinzel, serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`#${rec.folio}`, 835, 134);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#34D399';
+        ctx.font = 'bold 22px Inter, sans-serif';
+        ctx.fillText(`Código: ${rec.code}`, 65, 195);
+
+        ctx.fillStyle = '#F9FAFB';
+        ctx.font = '600 24px Inter, sans-serif';
+        ctx.fillText(`Cliente: ${rec.name}`, 65, 245);
+
+        ctx.fillStyle = '#F5B700';
+        ctx.fillText(`WhatsApp: +${rec.fullPhone}`, 65, 290);
+
+        ctx.fillStyle = '#D1D5DB';
+        ctx.font = '500 20px Inter, sans-serif';
+        ctx.fillText(`Compra: ${rec.product}`, 65, 335);
+
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '18px Inter, sans-serif';
+        ctx.fillText('Sorteo Sábado 9:00 PM · Avengers: Doomsday · Domingo sujeto a disponibilidad', 65, 442);
+
+        const done = () => onReady(c.toDataURL('image/png'));
+        if (rec.signatureDataUrl) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.fillStyle = '#14141B';
+            ctx.fillRect(585, 335, 250, 92);
+            ctx.strokeStyle = 'rgba(245,183,0,0.5)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(585, 335, 250, 92);
+            ctx.drawImage(img, 597, 343, 226, 76);
+            done();
+          };
+          img.onerror = done;
+          img.src = rec.signatureDataUrl;
+        } else {
+          done();
+        }
+      }
+
+      function showReceipt(rec) {
+        state.activeRecord = rec;
+        el.receiptFolio.textContent = `#${rec.folio}`;
+        el.receiptCode.textContent = rec.code;
+        el.receiptName.textContent = rec.name;
+        el.receiptPhone.textContent = `+${rec.fullPhone}`;
+        el.receiptProduct.textContent = rec.product;
+        el.whatsappSendLink.href = `https://wa.me/${rec.fullPhone}?text=${encodeURIComponent(formatWhatsappMsg(rec))}`;
+        buildReceiptPng(rec, (dataUrl) => {
+          el.receiptPngPreview.src = dataUrl;
+        });
+        el.receiptPanel.classList.remove('hidden');
+      }
+
+      function copyToClipboard(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          notify(msg);
+        } catch (_) {
+          notify('No se pudo copiar automáticamente.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        const next = getNextFolio();
+        const avail = getAvailableCount();
+        el.metricRegistered.textContent = String(state.records.length);
+        el.metricAvailable.textContent = String(avail);
+        el.metricNext.textContent = `#${next}`;
+        el.activeFolioBadge.textContent = `Folio #${next}`;
+        el.folioStartInput.value = String(state.folioStart);
+        el.folioEndInput.value = String(state.folioEnd);
+
+        el.folioStartInput.disabled = state.locked;
+        el.folioEndInput.disabled = state.locked;
+        el.add10Btn.disabled = state.locked;
+        el.add20Btn.disabled = state.locked;
+        el.lockRangeBtn.textContent = state.locked ? '🔒 Bloqueado' : '🔓 Libre';
+
+        el.spinRaffleBtn.disabled = state.records.length === 0 || state.spinning;
+        if (state.records.length === 0 && !state.spinning) {
+          el.raffleDisplay.textContent = '#--';
+          el.raffleSubtext.textContent = 'Registra al menos 1 boleto para sortear.';
+        } else if (!state.spinning && !state.winner) {
+          el.raffleSubtext.textContent = `${state.records.length} boleto(s) listos para el sábado 9:00 PM.`;
+        }
+
+        if (state.records.length === 0) {
+          el.recordsBody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-500">Sin registros todavía.</td></tr>';
+          return;
+        }
+
+        el.recordsBody.innerHTML = state.records
+          .slice()
+          .sort((a, b) => b.folio - a.folio)
+          .map((r) => `
+            <tr>
+              <td class="py-2.5 px-2 font-extrabold text-gold">#${r.folio}</td>
+              <td class="py-2.5 px-2 font-mono text-xs text-emerald-300">${escapeHtml(r.code)}</td>
+              <td class="py-2.5 px-2 text-white font-semibold">${escapeHtml(r.name)}</td>
+              <td class="py-2.5 px-2 text-gray-300">+${escapeHtml(r.fullPhone)}</td>
+              <td class="py-2.5 px-2 text-right">
+                <button type="button" data-folio="${r.folio}"
+                  class="view-rec-btn rounded-lg border border-gold/40 bg-gold/10 px-2.5 py-1 text-xs font-bold text-gold hover:bg-gold/20">
+                  Ver
+                </button>
+              </td>
+            </tr>
+          `).join('');
+
+        el.recordsBody.querySelectorAll('.view-rec-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const f = Number(btn.getAttribute('data-folio'));
+            const found = state.records.find((x) => x.folio === f);
+            if (found) showReceipt(found);
+          });
+        });
+      }
+
+      // Controles de rango
+      el.folioStartInput.addEventListener('change', () => {
+        if (state.locked) return;
+        const v = parseInt(el.folioStartInput.value, 10);
+        if (Number.isNaN(v) || v < 1 || v > state.folioEnd) {
+          notify('El folio inicial debe ser menor o igual al final.');
+          renderAll();
+          return;
+        }
+        state.folioStart = v;
+        saveStorage();
+        renderAll();
+      });
+
+      el.folioEndInput.addEventListener('change', () => {
+        if (state.locked) return;
+        const v = parseInt(el.folioEndInput.value, 10);
+        if (Number.isNaN(v) || v < state.folioStart) {
+          notify('El folio final no puede ser menor al inicial.');
+          renderAll();
+          return;
+        }
+        state.folioEnd = v;
+        saveStorage();
+        renderAll();
+      });
+
+      function expandRange(n) {
+        if (state.locked) return;
+        state.folioEnd += n;
+        saveStorage();
+        renderAll();
+        notify(`Rango ampliado +${n} folios (hasta #${state.folioEnd}).`);
+      }
+
+      el.add10Btn.addEventListener('click', () => expandRange(10));
+      el.add20Btn.addEventListener('click', () => expandRange(20));
+
+      el.lockRangeBtn.addEventListener('click', () => {
+        state.locked = !state.locked;
+        saveStorage();
+        renderAll();
+        notify(state.locked ? 'Rango de folios bloqueado.' : 'Rango de folios desbloqueado.');
+      });
+
+      // Envío del formulario
+      el.ticketForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const name = el.customerName.value.trim();
+        const prefix = (el.countryPrefix.value || '52').replace(/\D+/g, '') || '52';
+        const phoneDigits = el.customerPhone.value.replace(/\D+/g, '');
+
+        if (!name) {
+          notify('Escribe el nombre completo del cliente.');
+          return;
+        }
+        if (phoneDigits.length < 7) {
+          notify('Escribe un número de WhatsApp válido.');
+          return;
+        }
+        if (!hasRealSignature()) {
+          notify('La firma digital es obligatoria antes de generar el boleto.');
+          return;
+        }
+        if (!el.localRuleCheck.checked) {
+          notify('Confirma que la compra es en local únicamente.');
+          return;
+        }
+
+        const folio = getNextFolio();
+        const fullPhone = prefix.startsWith(phoneDigits.slice(0, 2)) && phoneDigits.length >= 12
+          ? phoneDigits
+          : `${prefix}${phoneDigits}`;
+
+        const rec = {
+          folio,
+          code: generateVerificationCode(folio, phoneDigits),
+          name,
+          fullPhone,
+          product: el.eligibleProduct.value,
+          signatureDataUrl: el.sigCanvas.toDataURL('image/png'),
+          createdAt: new Date().toISOString(),
+        };
+
+        state.records.push(rec);
+        saveStorage();
+        showReceipt(rec);
+        renderAll();
+
+        el.ticketForm.reset();
+        el.countryPrefix.value = prefix;
+        resetSigCanvas();
+        notify(`Boleto #${folio} (${rec.code}) listo para enviar por WhatsApp.`);
+      });
+
+      el.copyReceiptBtn.addEventListener('click', () => {
+        if (!state.activeRecord) return;
+        copyToClipboard(formatWhatsappMsg(state.activeRecord), `Comprobante #${state.activeRecord.folio} copiado.`);
+      });
+
+      // Tómbola animada
+      el.spinRaffleBtn.addEventListener('click', () => {
+        if (state.records.length === 0 || state.spinning) return;
+        state.spinning = true;
+        state.winner = null;
+        el.winnerBox.classList.add('hidden');
+        renderAll();
+
+        let ticks = 0;
+        const total = 26;
+        const timer = setInterval(() => {
+          const sample = state.records[Math.floor(Math.random() * state.records.length)];
+          el.raffleDisplay.textContent = `#${sample.folio}`;
+          el.raffleSubtext.textContent = sample.name;
+          if (++ticks >= total) {
+            clearInterval(timer);
+            const winner = state.records[Math.floor(Math.random() * state.records.length)];
+            state.winner = winner;
+            state.spinning = false;
+
+            el.raffleDisplay.textContent = `#${winner.folio}`;
+            el.raffleSubtext.textContent = `Código ${winner.code} · +${winner.fullPhone}`;
+            el.winnerName.textContent = winner.name;
+            el.winnerMeta.textContent = `Folio #${winner.folio} · ${winner.code} · +${winner.fullPhone}`;
+
+            const winMsg = [
+              '🏆 *¡GANADOR! — El Rincón de Andy*',
+              `Boleto Doble *Avengers: Doomsday* (Cinépolis Parque Tepeyac)`,
+              `Folio: *#${winner.folio}* · Código: *${winner.code}*`,
+              `Ganador: *${winner.name}*`,
+              'Domingo sujeto a disponibilidad.',
+            ].join('\n');
+
+            el.winnerWaLink.href = `https://wa.me/${winner.fullPhone}?text=${encodeURIComponent(winMsg)}`;
+            el.copyWinnerBtn.onclick = () => copyToClipboard(winMsg, 'Anuncio del ganador copiado.');
+            el.winnerBox.classList.remove('hidden');
+            renderAll();
+          }
+        }, 85);
+      });
+
+      // Exportar CSV (data URI sin blob:)
+      el.exportCsvBtn.addEventListener('click', () => {
+        if (state.records.length === 0) {
+          notify('No hay registros para exportar.');
+          return;
+        }
+        const headers = ['Folio', 'Codigo', 'Nombre', 'WhatsApp', 'Producto', 'Fecha'];
+        const rows = state.records.map((r) => [
+          r.folio,
+          r.code,
+          `"${String(r.name).replace(/"/g, '""')}"`,
+          r.fullPhone,
+          `"${String(r.product).replace(/"/g, '""')}"`,
+          `"${r.createdAt}"`,
+        ]);
+        const csv = '\uFEFF' + [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+        const a = document.createElement('a');
+        a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+        a.download = 'rincon_de_andy_sorteo.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        notify('CSV exportado para tus estados de WhatsApp.');
+      });
+
+      // Reinicio seguro en dos clics
+      el.resetSafeBtn.addEventListener('click', () => {
+        if (!state.resetArmed) {
+          state.resetArmed = true;
+          el.resetSafeBtn.textContent = 'Clic otra vez para borrar';
+          notify('Confirma el reinicio pulsando de nuevo en 4 segundos.');
+          clearTimeout(state.resetTimer);
+          state.resetTimer = setTimeout(() => {
+            state.resetArmed = false;
+            el.resetSafeBtn.textContent = 'Reinicio Seguro';
+          }, 4000);
+          return;
+        }
+        clearTimeout(state.resetTimer);
+        state.resetArmed = false;
+        state.records = [];
+        state.winner = null;
+        state.activeRecord = null;
+        el.receiptPanel.classList.add('hidden');
+        el.winnerBox.classList.add('hidden');
+        saveStorage();
+        renderAll();
+        el.resetSafeBtn.textContent = 'Reinicio Seguro';
+        notify('Registros reiniciados.');
+      });
+
+      // Arranque
+      resetSigCanvas();
+      loadStorage();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
